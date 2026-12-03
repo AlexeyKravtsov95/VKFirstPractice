@@ -1,9 +1,17 @@
 package com.alexkravtsov.vkpracticeone.presentation.detailcard
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.alexkravtsov.vkpracticeone.R
+import com.alexkravtsov.vkpracticeone.domain.AppModel
 import com.alexkravtsov.vkpracticeone.domain.GetShowcaseUseCase
+import com.alexkravtsov.vkpracticeone.domain.ObserveAppDetailsUseCase
+import com.alexkravtsov.vkpracticeone.domain.SaveAppDetailsUseCase
+import com.alexkravtsov.vkpracticeone.domain.ToggleWishlistUseCase
+import com.alexkravtsov.vkpracticeone.navigation.AppDetailsRoute
+import com.alexkravtsov.vkpracticeone.navigation.AppModelNavTypeMap
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -13,6 +21,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -21,8 +31,16 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class AppDetailsViewModel @Inject constructor(
-    private val getShowcaseUseCase: GetShowcaseUseCase
+    savedStateHandle: SavedStateHandle,
+    private val getShowcaseUseCase: GetShowcaseUseCase,
+    private val saveAppDetailsUseCase: SaveAppDetailsUseCase,
+    private val observeAppDetailsUseCase: ObserveAppDetailsUseCase,
+    private val toggleWishlistUseCase: ToggleWishlistUseCase
 ) : ViewModel() {
+
+    private val app: AppModel = savedStateHandle
+        .toRoute<AppDetailsRoute>(AppModelNavTypeMap)
+        .app
 
     private val _state = MutableStateFlow<AppDetailsState>(
         AppDetailsState.Loading
@@ -42,8 +60,36 @@ class AppDetailsViewModel @Inject constructor(
             try {
                 _state.value = AppDetailsState.Loading
 
+                saveAppDetailsUseCase(app)
                 val showcase = getShowcaseUseCase()
-                _state.value = AppDetailsState.Content(showcase)
+                val appDetails = observeAppDetailsUseCase(app.id).first()
+
+                _state.value = AppDetailsState.Content(app = appDetails, showcase = showcase)
+
+                observeAppDetails()
+            } catch (e: Exception) {
+                _state.value = AppDetailsState.Error
+            }
+        }
+    }
+
+    private fun observeAppDetails() {
+        viewModelScope.launch {
+            observeAppDetailsUseCase(app.id)
+                .catch { _state.value = AppDetailsState.Error }
+                .collect { appDetails ->
+                    _state.update { state ->
+                        if (state is AppDetailsState.Content) state.copy(app = appDetails)
+                        else state
+                    }
+                }
+        }
+    }
+
+    fun toggleWishlist() {
+        viewModelScope.launch {
+            try {
+                toggleWishlistUseCase(app.id)
             } catch (e: Exception) {
                 _state.value = AppDetailsState.Error
             }

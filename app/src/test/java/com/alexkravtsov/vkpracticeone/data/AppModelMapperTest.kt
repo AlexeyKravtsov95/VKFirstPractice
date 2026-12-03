@@ -3,6 +3,7 @@ package com.alexkravtsov.vkpracticeone.data
 import com.alexkravtsov.vkpracticeone.domain.AppModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppModelMapperTest {
@@ -18,6 +19,14 @@ class AppModelMapperTest {
     )
 
     private val model = AppModel(
+        id = "1",
+        name = "First",
+        description = "First app",
+        category = "Tools",
+        iconUrl = "https://example.com/1.png"
+    )
+
+    private val entity = AppDetailsEntity(
         id = "1",
         name = "First",
         description = "First app",
@@ -70,5 +79,32 @@ class AppModelMapperTest {
     @Test
     fun `dto stays the same after round trip through domain`() {
         assertEquals(dto, mapper.toDto(mapper.map(dto)))
+    }
+
+    @Test
+    fun `maps entity to domain`() {
+        assertEquals(model, mapper.map(entity))
+    }
+
+    @Test
+    fun `keeps isInWishlist when maps entity to domain`() {
+        assertTrue(mapper.map(entity.copy(isInWishlist = true)).isInWishlist)
+    }
+
+    @Test
+    fun `maps domain to entity`() {
+        assertEquals(entity, mapper.toEntity(model))
+    }
+
+    @Test
+    fun `keeps isInWishlist when maps domain to entity`() {
+        assertTrue(mapper.toEntity(model.copy(isInWishlist = true)).isInWishlist)
+    }
+
+    @Test
+    fun `entity stays the same after round trip through domain`() {
+        val wishlisted = entity.copy(isInWishlist = true)
+
+        assertEquals(wishlisted, mapper.toEntity(mapper.map(wishlisted)))
     }
 }

@@ -31,4 +31,22 @@ class AppModelMapper @Inject constructor() {
     )
 
     fun toDto(models: List<AppModel>): List<AppModelDto> = models.map { toDto(it) }
+
+    fun map(entity: AppDetailsEntity): AppModel = AppModel(
+        id = entity.id,
+        name = entity.name,
+        description = entity.description,
+        category = entity.category,
+        iconUrl = entity.iconUrl,
+        isInWishlist = entity.isInWishlist
+    )
+
+    fun toEntity(model: AppModel): AppDetailsEntity = AppDetailsEntity(
+        id = model.id,
+        name = model.name,
+        description = model.description,
+        category = model.category,
+        iconUrl = model.iconUrl,
+        isInWishlist = model.isInWishlist
+    )
 }

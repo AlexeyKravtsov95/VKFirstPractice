@@ -4,6 +4,8 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.navigation.NavType
 import com.alexkravtsov.vkpracticeone.domain.AppModel
+import kotlin.reflect.KType
+import kotlin.reflect.typeOf
 import kotlinx.serialization.json.Json
 
 val AppModelNavType = object : NavType<AppModel>(isNullableAllowed = false) {
@@ -23,3 +25,5 @@ val AppModelNavType = object : NavType<AppModel>(isNullableAllowed = false) {
     override fun serializeAsValue(value: AppModel): String =
         Uri.encode(json.encodeToString(AppModel.serializer(), value))
 }
+
+val AppModelNavTypeMap: Map<KType, NavType<*>> = mapOf(typeOf<AppModel>() to AppModelNavType)
