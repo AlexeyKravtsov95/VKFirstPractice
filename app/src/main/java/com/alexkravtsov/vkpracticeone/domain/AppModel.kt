@@ -8,5 +8,6 @@ data class AppModel(
     val name: String,
     val description: String,
     val category: String,
-    val iconUrl: String?
+    val iconUrl: String?,
+    val isInWishlist: Boolean = false
 )

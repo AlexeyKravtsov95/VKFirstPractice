@@ -31,7 +31,6 @@ import com.alexkravtsov.vkpracticeone.domain.AppModel
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun AppDetailsScreen(
-    app: AppModel,
     modifier: Modifier = Modifier,
     onShowcaseAppClick: (AppModel) -> Unit,
     onBackClick: () -> Unit,
@@ -52,10 +51,11 @@ fun AppDetailsScreen(
     Box(modifier.fillMaxSize()) {
         when (val currentState = state) {
             is AppDetailsState.Content -> Content(
-                app = app,
+                app = currentState.app,
                 showcase = currentState.showcase,
                 installState = currentState.installState,
                 onInstallClick = viewModel::onInstallClick,
+                onWishlistClick = viewModel::toggleWishlist,
                 onShowcaseAppClick = onShowcaseAppClick,
                 onBackClick = onBackClick
             )
@@ -86,6 +86,7 @@ private fun Content(
     showcase: List<AppModel>,
     installState: InstallState,
     onInstallClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     onShowcaseAppClick: (AppModel) -> Unit,
     onBackClick: () -> Unit,
 ) {
@@ -93,6 +94,8 @@ private fun Content(
         .statusBarsPadding().verticalScroll(rememberScrollState())
     ) {
         Toolbar(
+            isInWishlist = app.isInWishlist,
+            onWishlistClick = onWishlistClick,
             onBackClick = onBackClick,
             onShareClick = {}
         )

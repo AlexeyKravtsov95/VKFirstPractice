@@ -4,11 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import com.alexkravtsov.vkpracticeone.domain.AppModel
 import com.alexkravtsov.vkpracticeone.presentation.applist.AppListScreen
 import com.alexkravtsov.vkpracticeone.presentation.detailcard.AppDetailsScreen
-import kotlin.reflect.typeOf
 
 @Composable
 fun AppRoot() {
@@ -20,13 +17,12 @@ fun AppRoot() {
             )
         }
         composable<AppDetailsRoute>(
-            typeMap = mapOf(typeOf<AppModel>() to AppModelNavType)
-        ) { entry ->
+            typeMap = AppModelNavTypeMap
+        ) {
             AppDetailsScreen(
-                app = entry.toRoute<AppDetailsRoute>().app,
                 onShowcaseAppClick = { showcaseApp ->
                     navController.navigate(AppDetailsRoute(showcaseApp)) {
-                        launchSingleTop = true
+                        popUpTo<AppDetailsRoute> { inclusive = true }
                     }
                 },
                 onBackClick = { navController.popBackStack() }
